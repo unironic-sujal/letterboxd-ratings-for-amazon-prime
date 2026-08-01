@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "name": "Know Your Movie",
+  "name": "Letterboxd Ratings for Amazon Prime",
   "version": "1.0.0",
   "description": "See Letterboxd ratings instantly while browsing Amazon Prime Video.",
   "icons": {

@@ -1,4 +1,4 @@
-# 🎬 Know Your Movie
+# 🎬 Letterboxd Ratings for Amazon Prime
 
 > See Letterboxd ratings instantly while browsing Amazon Prime Video — no tab switching, no searching.
 
@@ -8,7 +8,7 @@
 
 ## What it does
 
-When you're scrolling through Prime Video, **Know Your Movie** silently fetches the Letterboxd rating for every movie card on screen and overlays it directly on the poster — before you even hover.
+When you're scrolling through Prime Video, **Letterboxd Ratings for Amazon Prime** silently fetches the Letterboxd rating for every movie card on screen and overlays it directly on the poster — before you even hover.
 
 On hover, you get a full panel:
 - ★ Letterboxd weighted average rating (e.g. **4.26**)  
@@ -24,7 +24,7 @@ On hover, you get a full panel:
 2. Open `chrome://extensions` (or `edge://extensions`)
 3. Enable **Developer Mode** (top right toggle)
 4. Click **Load unpacked**
-5. Select the `Know your movie` folder
+5. Select the `letterboxd-ratings-for-amazon-prime` folder
 6. Browse Prime Video — ratings appear automatically ✓
 
 ## Installation (Firefox)
@@ -68,7 +68,7 @@ Some films share titles (e.g. *Scarface* 1932 vs 1983). The extension tries:
 ## Project structure
 
 ```
-know-your-movie/
+letterboxd-ratings-for-amazon-prime/
 ├── manifest.json               # Chrome / Edge (MV3)
 ├── manifest.firefox.json       # Firefox (MV2)
 ├── background/
