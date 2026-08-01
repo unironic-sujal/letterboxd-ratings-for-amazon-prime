@@ -1,0 +1,44 @@
+{
+  "manifest_version": 2,
+  "name": "Know Your Movie",
+  "version": "1.0.0",
+  "description": "See Letterboxd ratings instantly while browsing Amazon Prime Video.",
+  "icons": {
+    "16":  "icons/icon16.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "48":  "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "scripts": ["background/background.js"],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.primevideo.com/*",
+        "https://www.amazon.com/gp/video/*",
+        "https://www.amazon.in/gp/video/*"
+      ],
+      "js": ["content/content.js"],
+      "css": ["ui/styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab",
+    "https://www.primevideo.com/*",
+    "https://www.amazon.com/gp/video/*",
+    "https://www.amazon.in/gp/video/*",
+    "https://letterboxd.com/*"
+  ],
+  "web_accessible_resources": ["ui/styles.css"]
+}

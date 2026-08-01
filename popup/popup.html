@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Know Your Movie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-root">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="popup-logo">🎬</div>
+      <div class="popup-title-block">
+        <h1 class="popup-title">Know Your Movie</h1>
+        <span class="popup-subtitle">Letterboxd ratings on Prime Video</span>
+      </div>
+    </header>
+
+    <!-- Status indicator -->
+    <div class="popup-status" id="status-bar">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">Checking...</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="popup-stats" id="stats-section">
+      <div class="stat-card">
+        <span class="stat-value" id="stat-cached">—</span>
+        <span class="stat-label">Cached titles</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-today">—</span>
+        <span class="stat-label">Loaded today</span>
+      </div>
+    </div>
+
+    <div class="popup-divider"></div>
+
+    <!-- Settings -->
+    <div class="popup-settings">
+      <label class="toggle-row" for="toggle-enabled">
+        <span class="toggle-label">
+          <span class="toggle-title">Enable extension</span>
+          <span class="toggle-desc">Show ratings on Prime Video</span>
+        </span>
+        <div class="toggle-wrap">
+          <input type="checkbox" id="toggle-enabled" checked />
+          <span class="toggle-slider"></span>
+        </div>
+      </label>
+
+      <label class="toggle-row" for="toggle-badge">
+        <span class="toggle-label">
+          <span class="toggle-title">Badge on posters</span>
+          <span class="toggle-desc">Persistent rating pill on cards</span>
+        </span>
+        <div class="toggle-wrap">
+          <input type="checkbox" id="toggle-badge" checked />
+          <span class="toggle-slider"></span>
+        </div>
+      </label>
+
+      <label class="toggle-row" for="toggle-hover">
+        <span class="toggle-label">
+          <span class="toggle-title">Hover detail card</span>
+          <span class="toggle-desc">Expanded info on mouse hover</span>
+        </span>
+        <div class="toggle-wrap">
+          <input type="checkbox" id="toggle-hover" checked />
+          <span class="toggle-slider"></span>
+        </div>
+      </label>
+    </div>
+
+    <div class="popup-divider"></div>
+
+    <!-- Cache clear -->
+    <button class="popup-clear-btn" id="clear-cache-btn">
+      Clear cache
+    </button>
+
+    <!-- Footer -->
+    <footer class="popup-footer">
+      <span>v1.0.0</span>
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
