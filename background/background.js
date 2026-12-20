@@ -1,51 +1,69 @@
 /**
  * background.js — Service Worker (Chrome MV3)
  *
- * Handles all outbound network requests. Content scripts cannot
- * fetch cross-origin URLs directly; they message this worker instead.
+ * Handles all Letterboxd/TMDB network requests for the content script.
  *
- * Message protocol:
- *   Request:  { type: "GET_RATING", title: string, year: string|null }
- *   Response: { success: true, data: RatingResult } | { success: false, error: string }
+ * Messages:
+ *   { type: "GET_CACHED", cacheKey }
+ *     → { hit: boolean, data: RatingResult|null }
+ *   { type: "GET_RATING", cacheKey, title, year }
+ *     → { success: true, data: RatingResult|null } | { success: false, error }
+ *
+ * RatingResult: { rating: number|null, ratingCount, title, year, tmdbId, slug, url }
  */
 
 import { fetchLetterboxdRating } from "./letterboxd.js";
-import { getCached, setCached } from "./cache.js";
+import { getCached, setCached, purgeLegacyCache } from "./cache.js";
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type !== "GET_RATING") return false;
+const SETTINGS_KEY = "kym_settings";
 
-  handleGetRating(message.title, message.year)
-    .then((data) => sendResponse({ success: true, data }))
-    .catch((err) => sendResponse({ success: false, error: err.message }));
-
-  // Return true to keep the message channel open for async response
-  return true;
+chrome.runtime.onInstalled.addListener(() => {
+  purgeLegacyCache().catch(() => {});
 });
 
-/**
- * Fetches Letterboxd rating, with caching.
- * @param {string} title
- * @param {string|null} year
- * @returns {Promise<object|null>}
- */
-async function handleGetRating(title, year) {
-  if (!title || title.trim().length < 1) return null;
-
-  const cacheKey = `lb:v20:${title.toLowerCase().trim()}:${year ?? ""}`;
-
-  // Check cache first
-  const cached = await getCached(cacheKey);
-  if (cached !== null) {
-    console.log(`[KYM] Cache hit: "${title}"`);
-    return cached;
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "GET_CACHED") {
+    cacheTtlMs()
+      .then((ttl) => getCached(message.cacheKey, ttl))
+      .then(sendResponse, () => sendResponse({ hit: false, data: null }));
+    return true;
   }
 
-  console.log(`[KYM] Fetching Letterboxd for: "${title}"`);
-  const result = await fetchLetterboxdRating(title, year);
+  if (message?.type === "GET_RATING") {
+    handleGetRating(message)
+      .then((data) => sendResponse({ success: true, data }))
+      .catch((err) => sendResponse({ success: false, error: err.message }));
+    return true;
+  }
 
-  // Cache even null results to avoid hammering for titles not on Letterboxd
-  await setCached(cacheKey, result);
+  return false;
+});
 
-  return result;
+async function cacheTtlMs() {
+  const result = await chrome.storage.local.get(SETTINGS_KEY);
+  const days = result[SETTINGS_KEY]?.cacheDurationDays ?? 7;
+  return days * 24 * 60 * 60 * 1000;
+}
+
+// Several tiles for the same film may ask at once: share one lookup
+const inFlight = new Map();
+
+async function handleGetRating(req) {
+  const { cacheKey } = req;
+  if (!cacheKey) throw new Error("missing cacheKey");
+
+  const cached = await getCached(cacheKey, await cacheTtlMs());
+  if (cached.hit) return cached.data;
+
+  if (!inFlight.has(cacheKey)) {
+    const p = (async () => {
+      console.log(`[KYM] Fetching "${req.title}" (year=${req.year})`);
+      // Throws on network errors / rate limiting → nothing is cached, retried later
+      const result = await fetchLetterboxdRating(req);
+      await setCached(cacheKey, result);
+      return result;
+    })().finally(() => inFlight.delete(cacheKey));
+    inFlight.set(cacheKey, p);
+  }
+  return inFlight.get(cacheKey);
 }

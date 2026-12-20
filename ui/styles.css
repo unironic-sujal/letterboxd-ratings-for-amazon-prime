@@ -1,102 +1,119 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Know Your Movie — Extension UI Styles
+   Letterboxd Ratings for Amazon Prime — Extension UI Styles
    Injected into Prime Video pages
-   Design: ultra-minimal, Letterboxd-native colors, premium feel
+   Design: ultra-minimal, Letterboxd-native colors
    ═══════════════════════════════════════════════════════════════════ */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 /* ── CSS Custom Properties ───────────────────────────────────────── */
 :root {
-  --kym-green:        #00e054;
-  --kym-green-glow:   rgba(0, 224, 84, 0.25);
-  --kym-orange:       #ff8000;
-  --kym-bg:           rgba(20, 24, 28, 0.95);
-  --kym-text:         #e5e5e5;
-  --kym-text-dim:     rgba(255, 255, 255, 0.45);
-  --kym-font:         'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --kym-green:      #00e054;
+  --kym-green-glow: rgba(0, 224, 84, 0.25);
+  --kym-orange:     #ff8000;
+  --kym-bg:         rgba(20, 24, 28, 0.97);
+  --kym-text:       #e5e5e5;
+  --kym-text-dim:   rgba(255, 255, 255, 0.45);
+  --kym-font:       -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   BADGE — compact square on each card
+   BADGE — compact pill on each card
    Color-coded by rating tier
    ══════════════════════════════════════════════════════════════════ */
 
 .kym-badge {
+  /* Lives inside the card's image box. Bottom-left is the free corner:
+     Prime's labels ("TOP ACTION", "NEW MOVIE") sit top-right and channel
+     logos are printed bottom-right. */
   position: absolute;
   bottom: 6px;
-  left: 6px;
-  z-index: 99999;
+  inset-inline-start: 6px;
+  /* Above Prime's full-card link overlay (z-index 3) so the badge can be
+     hovered and clicked, but in the page's normal stacking order: never
+     above Prime's header or menus. */
+  z-index: 4;
+  box-sizing: border-box;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  min-width: 32px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
 
   font-family: var(--kym-font);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: #0a1a0f;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.2px;
   line-height: 1;
 
-  pointer-events: none;
+  cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
 
-  animation: kym-in 0.2s ease-out both;
+  animation: kym-in 0.2s ease-out backwards;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.kym-badge:hover {
+  transform: scale(1.08);
+  filter: brightness(1.08);
 }
 
 /* ── Rating color tiers ───────────────────────────────────────── */
 .kym-badge-green {
   background: #00e054;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 10px rgba(0,224,84,0.2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 10px rgba(0,224,84,0.25);
 }
 
 .kym-badge-orange {
   background: #ff9800;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 10px rgba(255,152,0,0.2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 10px rgba(255,152,0,0.25);
 }
 
 .kym-badge-amber {
   background: #ff6d3a;
   color: #1a0a00;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 10px rgba(255,109,58,0.2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 10px rgba(255,109,58,0.25);
 }
 
 .kym-badge-red {
   background: #e53935;
-  color: #1a0000;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 10px rgba(229,57,53,0.2);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 10px rgba(229,57,53,0.25);
 }
 
 @keyframes kym-in {
-  from { opacity: 0; transform: scale(0.85); }
+  from { opacity: 0; transform: scale(0.8); }
   to   { opacity: 1; transform: scale(1); }
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   HOVER CARD — compact tooltip, appears above badge on hover
+   HOVER CARD — compact tooltip that appears above the badge
    ══════════════════════════════════════════════════════════════════ */
 
 .kym-hover-card {
+  position: fixed;
   z-index: 2147483647;
-  
-  /* Solid sleek dark background, no AI blur */
-  background: #14181c; /* Native Letterboxd dark background */
+  box-sizing: border-box;
+
+  background: #14181c;
   border: 1px solid #2c3440;
   border-radius: 8px;
+  min-width: 200px;
+  max-width: 260px;
 
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0,224,84,0.08);
 
   font-family: var(--kym-font);
   overflow: hidden;
 
   opacity: 0;
   pointer-events: none;
-  transform: translateY(4px);
+  transform: translateY(6px);
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
@@ -109,7 +126,7 @@
 .kym-hc-inner {
   display: flex;
   flex-direction: column;
-  padding: 10px 14px;
+  padding: 11px 14px;
   text-decoration: none;
   color: var(--kym-text);
   transition: background 0.12s ease;
@@ -124,7 +141,7 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
   width: 100%;
 }
 
@@ -150,18 +167,17 @@
 .kym-hc-stats-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 7px;
+  margin-bottom: 9px;
 }
 
 .kym-hc-stars {
   display: flex;
   gap: 1px;
-  margin-top: -2px; /* visual alignment */
+  margin-top: -1px;
 }
 
-/* Native Letterboxd green stars */
-.kym-star { font-size: 13px; line-height: 1; }
+.kym-star       { font-size: 12px; line-height: 1; }
 .kym-star-full  { color: #00e054; }
 .kym-star-half  { color: #00e054; opacity: 0.5; }
 .kym-star-empty { color: #2c3440; }
@@ -180,14 +196,14 @@
 .kym-hc-count {
   font-size: 11px;
   font-weight: 500;
-  color: #8a9bb3; /* native letterboxd light text */
-  margin-left: 2px;
+  color: #8a9bb3;
+  margin-left: 1px;
 }
 
 /* ── Footer Link ─────────────────────────────────────────────── */
 .kym-hc-footer {
   border-top: 1px solid #2c3440;
-  padding-top: 6px;
+  padding-top: 7px;
   font-size: 10.5px;
   font-weight: 600;
   color: #00e054;
