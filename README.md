@@ -8,9 +8,9 @@
 
 ## What it does
 
-When you're scrolling through Prime Video, **Letterboxd Ratings for Amazon Prime** silently fetches the Letterboxd rating for every movie card on screen and overlays it directly on the poster — before you even hover.
+When you're scrolling through Prime Video, **Letterboxd Ratings for Amazon Prime** fetches the Letterboxd rating for every movie card on screen and shows it as a color-coded badge in the card's bottom-left corner. TV shows are skipped. Click a badge to open the film on Letterboxd.
 
-On hover, you get a full panel:
+Hover the badge for a detail card:
 - ★ Letterboxd weighted average rating (e.g. **4.26**)  
 - Number of ratings (e.g. **1.4M**)  
 - Release year  
@@ -31,35 +31,26 @@ On hover, you get a full panel:
 
 1. Open `about:debugging#/runtime/this-firefox`
 2. Click **Load Temporary Add-on**
-3. Select `manifest.firefox.json`
-
-> **Note:** For a permanent Firefox install, copy `manifest.firefox.json` → `manifest.json` before loading
+3. Copy `manifest.firefox.json` over `manifest.json` (Firefox 121+, Manifest V3), then select it
 
 ---
 
-## How Letterboxd data is fetched
+## How matching works
 
-There is **no public Letterboxd API**. This extension uses the browser's native fetch context (from the background service worker), which:
-- Sends a real browser request to `letterboxd.com/film/{slug}/`
-- Bypasses Cloudflare (extension requests are indistinguishable from regular browser visits)
-- Parses the `aggregateRating` from the page's JSON-LD structured data
-- Caches results for **7 days** to avoid re-fetching
+There is **no public Letterboxd API**, and Letterboxd blocks automated requests to its `/tmdb/`, `/imdb/` and `/search/` pages. Film pages (`letterboxd.com/film/{slug}/`) are served, so the extension:
 
-No keys, no accounts, no proxies needed.
+1. Reads what each card is from Prime Video itself: the card's `data-card-entity-type` (Movie / TV Show) and the page's hydration data (title + release year)
+2. Finds the film on TMDB by exact title and year (`api.tmdb.org`, falling back to `api.themoviedb.org`, which some ISPs such as Jio block)
+3. Tries the Letterboxd slugs that film would have (`title`, `title-year`, original title, year ±1) and accepts a page **only if its TMDB id is the same film**
+4. Caches the result (1 / 7 / 30 days, your choice; misses are re-checked after a day)
 
----
-
-## Slug disambiguation
-
-Some films share titles (e.g. *Scarface* 1932 vs 1983). The extension tries:
-1. `letterboxd.com/film/scarface/`
-2. `letterboxd.com/film/scarface-1983/` (if year is detected)
+Same-name films (*The Boy* 2015 vs 2016, *Jailer* 2023 Tamil vs Malayalam) get the right rating, or no badge, never a wrong one.
 
 ---
 
 ## Privacy
 
-- **No data is sent to any server** — all fetches go directly from your browser to Letterboxd
+- **No personal data is collected or sent** — the extension only requests public pages: Letterboxd film pages, TMDB movie search (title + year), and the current Prime Video page
 - Ratings are cached locally in `chrome.storage.local`
 - No analytics, no tracking
 
@@ -70,16 +61,15 @@ Some films share titles (e.g. *Scarface* 1932 vs 1983). The extension tries:
 ```
 letterboxd-ratings-for-amazon-prime/
 ├── manifest.json               # Chrome / Edge (MV3)
-├── manifest.firefox.json       # Firefox (MV2)
+├── manifest.firefox.json       # Firefox (MV3, 121+)
 ├── background/
 │   ├── background.js           # Service worker — handles all Letterboxd fetches
-│   ├── letterboxd.js           # Fetch + JSON-LD parser (3-strategy fallback)
-│   └── cache.js                # 7-day TTL cache
+│   ├── letterboxd.js           # TMDB-verified Letterboxd lookup + page parser
+│   └── cache.js                # TTL cache (user-chosen; misses 1 day)
 ├── content/
-│   ├── content.js              # Coordinator: detect → fetch → inject
-│   └── detector.js             # (reference) Prime Video DOM selectors
+│   └── content.js              # Card detection, Prime data, badge + hover card
 ├── ui/
-│   └── styles.css              # Dark glassmorphism badge + hover card
+│   └── styles.css              # Badge + hover card styles
 ├── popup/
 │   ├── popup.html / .css / .js # Extension settings popup
 └── icons/
@@ -94,10 +84,10 @@ letterboxd-ratings-for-amazon-prime/
 
 - [x] Amazon Prime Video support
 - [x] Letterboxd badge + hover card
-- [x] 7-day smart caching
+- [x] Smart caching (1 / 7 / 30 days)
+- [x] "Minimum rating" filter (hide low-rated badges)
 - [ ] Netflix support
 - [ ] Disney+ support
-- [ ] "Minimum rating" filter (hide low-rated content)
 - [ ] Firefox polished build
 
 ---
